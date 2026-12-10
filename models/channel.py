@@ -5,20 +5,6 @@ Created on Thu Oct 29 10:43:42 2026
 @author: Exaud
 """
 
-"""Wireless channel.
-
-Conventions:
-  * Transmitted features have unit average power PER REAL ELEMENT
-    (power_normalize), so E||w||^2 = d'.
-  * psi = 10^(SNR/10); noise variance per real element is 1/psi, so the SNR is
-    defined per real element.
-  * Rayleigh / Rician: block fading, one complex coefficient per UAV per
-    transmission, real features paired into d'/2 complex symbols, perfect CSI
-    at the server with an MMSE equaliser.
-  * Transmission ratio rho: a random subset of symbols is sent (positions known
-    to the receiver through a shared pseudo-random seed). Untransmitted symbols
-    receive no noise and are zero at the receiver.
-"""
 import math
 import torch
 import torch.nn as nn

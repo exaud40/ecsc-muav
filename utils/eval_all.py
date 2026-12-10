@@ -1,6 +1,10 @@
-"""Evaluates a trained checkpoint on the TEST split over the full grid and writes ONE
-JSON file per run. All tables and figures are built from these files by make_tables.py;
-no number in the paper should be typed by hand."""
+# -*- coding: utf-8 -*-
+"""
+Created on Thu Dec 10 17:37:34 2026
+
+@author: Exaud
+"""
+
 import os
 from dataclasses import asdict
 
@@ -9,9 +13,21 @@ import torch
 from config import run_name
 from data.dataloader import get_loaders
 from models.net import MultiUAV
+from models.retransmission import stop_round
 from utils.common import get_device, git_commit, save_json
-from utils.costs import bits_per_uav, complexity_report, latency_ms
-from utils.evaluate import accuracy, collect_logits, early_exit_from_logits
+from utils.costs_retrans import complexity_report, latency_ms, sent_bits
+from utils.evaluate import accuracy
+
+
+@torch.no_grad()
+def collect_rollouts(model, loader, snr, ratio, chan, device, seed=0):
+    model.eval()
+    torch.manual_seed(seed)
+    L, A, Y = [], [], []
+    for i, (x, y) in enumerate(loader):
+        r = model.rollout(x.to(device), snr, ratio, chan, view_seed=seed * 100003 + i)
+        L.append(r["logits"].cpu()); A.append(r["act"].cpu()); Y.append(y)
+    return torch.cat(L), torch.cat(A), torch.cat(Y)
 
 
 def select_delta(early, full, cfg):
@@ -39,21 +55,25 @@ def run_eval(cfg):
     combos |= {(cfg.ref_chan, cfg.ref_snr, r) for r in cfg.eval_ratios}   # bit-budget sweep at ref point
     combos.add((cfg.ref_chan, cfg.ref_snr, 1.0))
 
-    full, early = [], []
+    full, early, act_stats = [], [], []
     for split in ("val", "test"):
         for chan, snr, ratio in sorted(combos):
             if split == "val" and (chan, snr, ratio) != (cfg.ref_chan, cfg.ref_snr, 1.0):
                 continue                                   # validation only needed to choose delta*
-            logits, y = collect_logits(model, loaders[split], snr, ratio, chan, device, seed=cfg.seed)
+            logits, act, y = collect_rollouts(model, loaders[split], snr, ratio, chan, device, seed=cfg.seed)
             full.append({"split": split, "chan": chan, "snr": snr, "ratio": ratio,
-                         "acc": accuracy(logits[:, -1].argmax(-1), y)})
+                         "acc": accuracy(logits[:, -1].argmax(-1), y),
+                         "round_acc": [accuracy(logits[:, t].argmax(-1), y) for t in range(cfg.num_packets)]})
+            act_stats.append({"split": split, "chan": chan, "snr": snr, "ratio": ratio,
+                              "act_mean": act.mean(0).tolist()})                    # (T, K)
             for delta in cfg.deltas:
-                preds, rounds = early_exit_from_logits(logits, delta)
+                rounds = stop_round(logits, delta)
+                preds = logits[torch.arange(len(y)), rounds - 1].argmax(-1)
                 lat = latency_ms(rounds, cfg, snr, ratio, t_enc, t_srv)
                 early.append({"split": split, "chan": chan, "snr": snr, "ratio": ratio, "delta": delta,
                               "acc": accuracy(preds, y),
                               "rounds": rounds.float().mean().item(),
-                              "bits": (rounds.float() * bits_per_uav(cfg, ratio)).mean().item(),
+                              "bits": sent_bits(act, rounds, cfg, ratio).mean().item(),
                               "latency_ms": lat.mean().item()})
             print(f"[eval] {split} {chan} snr={snr} ratio={ratio}: full acc {full[-1]['acc']:.4f}")
 
@@ -61,7 +81,7 @@ def run_eval(cfg):
                        "n_test": len(loaders["test"].dataset), "best_val_epoch": ck["epoch"],
                        "best_val_acc": ck["val_acc"]},
               "delta_star": select_delta(early, full, cfg),
-              "complexity": comp, "full": full, "early": early}
+              "complexity": comp, "full": full, "early": early, "act": act_stats}
     out = os.path.join(cfg.results_dir, f"{run_name(cfg)}.json")
     save_json(result, out)
     print(f"[eval] delta* = {result['delta_star']} | wrote {out}")

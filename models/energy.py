@@ -4,13 +4,6 @@ Created on Thu Oct 29 10:47:32 2026
 
 @author: Exaud
 """
-
-"""EnergyNet: pairwise compatibility energy between a teacher embedding z_i and a
-projected server feature h_j.Shared encoder, then an MLP on [z~, h~, z~ * h~]; a tanh bounds the score.
-
-Convention: E = -tanh(g), g = interact([z~, h~, z~*h~]), so LOWER energy = MORE compatible, and the loss is
-    L_cont = 1/(B(B-1)) sum_i sum_{j!=i} max(0, m + E_ii - E_ij). Negatives are the other
-samples of the minibatch (B = batch size). """
 import torch
 import torch.nn as nn
 import torch.nn.functional as F

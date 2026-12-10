@@ -3,6 +3,7 @@
 Created on Thu Oct 29 10:40:58 2026
 
 @author: Exaud
+
 """
 
 
@@ -25,8 +26,15 @@ def load_runs(results_dir):
     return runs
 
 
+def protocol_of(meta):
+    if "num_packets" not in meta:
+        return "sequential"                      # results of the old code (UAV 1, then UAV 2)
+    return f"T{meta['num_packets']}-{meta['activation']}"
+
+
 def group_of(meta):
-    return (meta["dataset"], meta["variant"], meta["K"], meta["view_mode"], "-".join(meta["train_channels"]))
+    return (meta["dataset"], meta["variant"], meta["K"], meta["view_mode"], "-".join(meta["train_channels"]),
+            protocol_of(meta))
 
 
 def aggregate(runs, section, split, rec_keys, metrics):
@@ -47,10 +55,25 @@ def for_dataset(agg, dataset):
 def write_csv(agg, rec_keys, metrics, path):
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["dataset", "variant", "K", "view", "train_channels", *rec_keys,
+        w.writerow(["dataset", "variant", "K", "view", "train_channels", "protocol", *rec_keys,
                     *[f"{m}_mean" for m in metrics], *[f"{m}_std" for m in metrics], "n_seeds"])
         for (g, k), (mu, sd, n) in sorted(agg.items(), key=lambda t: str(t[0])):
             w.writerow([*g, *k, *mu, *sd, n])
+
+
+def write_activation_csv(runs, path):
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["dataset", "variant", "protocol", "seed", "chan", "snr", "ratio", "round", "uav", "act_mean"])
+        for r in runs:
+            m = r["meta"]
+            for rec in r.get("act", []):
+                if rec["split"] != "test":
+                    continue
+                for t, row in enumerate(rec["act_mean"]):
+                    for k, a in enumerate(row):
+                        w.writerow([m["dataset"], m["variant"], protocol_of(m), m["seed"], rec["chan"],
+                                    rec["snr"], rec["ratio"], t + 1, k + 1, f"{a:.4f}"])
 
 
 def latex_acc_table(agg, chan, snrs, path):
@@ -82,7 +105,8 @@ def make_all(cfg):
     write_csv(early, ("chan", "snr", "ratio", "delta"), ("acc", "rounds", "bits", "latency_ms"),
               os.path.join(out, "early_exit.csv"))
 
-    # one set of figures / LaTeX tables per dataset, so datasets are never mixed in one plot
+    write_activation_csv(runs, os.path.join(out, "activation.csv"))
+
     for ds in sorted({r["meta"]["dataset"] for r in runs}):
         ds_dir = os.path.join(out, ds)
         os.makedirs(ds_dir, exist_ok=True)

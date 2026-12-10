@@ -17,7 +17,7 @@ class CLIPTeacher(nn.Module):
     def __init__(self, name="openai/clip-vit-base-patch32", out_dim=512):
         super().__init__()
         self.stub = (name == "stub")
-        if self.stub:   # tiny random network: smoke tests only, NEVER for reported results
+        if self.stub:   # tiny random network which we used for smoke tests only
             g = torch.Generator().manual_seed(0)
             self.net = nn.Sequential(nn.Conv2d(3, 8, 7, stride=8), nn.ReLU(),
                                      nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(8, out_dim))
@@ -33,7 +33,7 @@ class CLIPTeacher(nn.Module):
         self.register_buffer("mean", torch.tensor(self.MEAN).view(1, 3, 1, 1))
         self.register_buffer("std", torch.tensor(self.STD).view(1, 3, 1, 1))
 
-    def train(self, mode=True):      # always stay in eval mode
+    def train(self, mode=True):      # for eval mode
         return super().train(False)
 
     @torch.no_grad()

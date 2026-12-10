@@ -3,11 +3,11 @@
 Created on Thu Oct 09 10:22:58 2026
 
 @author: Exaud
+
 """
 import argparse
 
 from config import add_args, from_args
-
 
 def main():
     parser = argparse.ArgumentParser(description="ECSC-MUAV")

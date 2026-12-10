@@ -3,10 +3,9 @@
 Created on Thu Oct 29 10:41:55 2026
 
 @author: Exaud
+
 """
 
-""" `agg` maps (group, record_key) -> (mean, std, n_seeds) as built by make_tables.aggregate.
-Pass `dataset` to put the dataset name in the figure title."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -19,8 +18,8 @@ def _groups(agg):
 
 
 def label(g):
-    ds, variant, K, view, train = g
-    return f"{variant} (K={K}, {view}, train={train})"
+    ds, variant, K, view, train, proto = g
+    return f"{variant} (K={K}, {view}, train={train}, {proto})"
 
 
 def _title(text, dataset):
@@ -48,7 +47,6 @@ def plot_acc_vs_snr(agg, chan, filename, ratio=1.0, dataset=None):
 
 
 def plot_delta_sweep(agg, chan, snr, filename, ratio=1.0, dataset=None):
-    """Accuracy vs average latency, one point per delta (early-exit trade-off)."""
     plt.figure(figsize=(6, 4.5))
     for g in _groups(agg):
         pts = sorted((k[3], v) for (gg, k), v in agg.items()

@@ -10,9 +10,6 @@ import torch
 
 @torch.no_grad()
 def collect_logits(model, loader, snr, ratio, chan, device, seed=0):
-    """Per-round logits (N, K, C) and labels (N,) for one (channel, SNR, ratio) point.
-    The seed fixes channel noise and view crops, so every delta in a sweep sees the
-    same channel realisations."""
     model.eval()
     torch.manual_seed(seed)
     L, Y = [], []
@@ -24,8 +21,6 @@ def collect_logits(model, loader, snr, ratio, chan, device, seed=0):
 
 
 def early_exit_from_logits(logits, delta):
-    """First round tau whose max-softmax >= delta. The last round always exits.
-    Returns (predictions (N,), rounds (N,) in 1..K)."""
     N, K, _ = logits.shape
     conf = logits.softmax(-1).max(-1).values
     ok = conf >= delta

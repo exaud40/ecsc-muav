@@ -3,6 +3,7 @@
 Created on Thu Oct 09 10:24:50 2026
 
 @author: Exaud
+
 """
 
 import os
@@ -19,7 +20,6 @@ from utils.evaluate import accuracy, collect_logits
 
 
 def validate(model, loader, cfg, device):
-    """Validation accuracy with all K UAVs at the reference point."""
     logits, y = collect_logits(model, loader, cfg.ref_snr, 1.0, cfg.ref_chan, device, seed=0)
     return accuracy(logits[:, -1].argmax(-1), y)
 
@@ -39,7 +39,7 @@ def train(cfg):
 
     for epoch in range(cfg.epochs):
         model.train()
-        tot, n, correct, m = 0.0, 0, 0, 0
+        tot, n, correct, m, act_sum = 0.0, 0, 0, 0, 0.0
         for x, y in tqdm(loaders["train"], desc=f"epoch {epoch + 1}/{cfg.epochs}", leave=False):
             x, y = x.to(device), y.to(device)
             out = model(x, y)
@@ -50,9 +50,12 @@ def train(cfg):
             n += y.size(0)
             correct += (out["logits"].argmax(1) == y).sum().item()
             m += y.size(0)
+            act_sum += out["act"].mean().item() * y.size(0)      # fraction of packets sent
         val_acc = validate(model, loaders["val"], cfg, device)
-        history.append({"epoch": epoch, "train_loss": tot / n, "train_acc": correct / m, "val_acc": val_acc})
-        print(f"[{name}] epoch {epoch + 1}: loss {tot / n:.4f} | train acc {correct / m:.4f} | val acc {val_acc:.4f}")
+        history.append({"epoch": epoch, "train_loss": tot / n, "train_acc": correct / m,
+                        "packet_fraction_sent": act_sum / m, "val_acc": val_acc})
+        print(f"[{name}] epoch {epoch + 1}: loss {tot / n:.4f} | train acc {correct / m:.4f} | "
+              f"packets sent {act_sum / m:.3f} | val acc {val_acc:.4f}")
         if val_acc > best:                      # checkpoint selected on VALIDATION accuracy only
             best = val_acc
             torch.save({"model": model.trainable_state_dict(), "val_acc": best,

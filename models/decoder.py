@@ -5,8 +5,6 @@ Created on Thu Oct 29 10:46:00 2026
 @author: Exaud
 """
 
-"""Edge-server decoder: fuses the K received features and classifies.
-Missing UAVs (not yet transmitted) are zero-filled by the caller."""
 import torch.nn as nn
 
 
