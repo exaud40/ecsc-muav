@@ -1,14 +1,16 @@
+
 # Energy-Calibrated Task-Oriented Communication for Cooperative Multi-UAV Edge Inference
 
-**Authors:** Exaud Tarimo†‡, Huanlai Xing†‡*, Lexi Xu§, Zonghai Zhu† and Li Feng†  
-†School of Computing and Artificial Intelligence, Southwest Jiaotong University, Chengdu, China  
-‡Engineering Research Center of Sustainable Urban Intelligent Transportation, Ministry of Education, Chengdu, China  
-§Research Institute, China United Network Communications Corporation, Beijing, China  
-**Corresponding Author:** Huanlai Xing  
+**Authors:** Exaud Tarimo†‡, Huanlai Xing†‡*, Lexi Xu§, Zonghai Zhu† and Li Feng†
 
-*Code repository:* [ECSC-MUAV](https://github.com/exaud40/ecsc-muav)
+† School of Computing and Artificial Intelligence, Southwest Jiaotong University, Chengdu, China  
+‡ Engineering Research Center of Sustainable Urban Intelligent Transportation, Ministry of Education, Chengdu, China  
+§ Research Institute, China United Network Communications Corporation, Beijing, China
 
-*Our Paper:* [ECSC-MUAV](https://github.com/exaud40/ecsc-muav)
+**Corresponding Author:** Huanlai Xing
+
+**Code Repository:** [ECSC-MUAV](https://github.com/exaud40/ecsc-muav)  
+**Our Paper:** [ECSC-MUAV](https://github.com/exaud40/ecsc-muav)
 
 ---
 
@@ -20,28 +22,28 @@
 
 ## Repository Structure
 
-```
+```text
 ecsc-muav/
-├── main.py              
-├── config.py            
+├── main.py
+├── config.py
 ├── test_retransmission.py
 ├── requirements.txt
 ├── data/
-│   └── dataloader.py        
+│   └── dataloader.py
 ├── models/
-│   ├── net.py           
+│   ├── net.py
 │   ├── retransmission.py
-│   ├── encoder.py           
-│   ├── decoder.py           
-│   ├── channel.py           
-│   ├── views.py             
-│   ├── energy.py            
-│   └── feature_extractor.py 
+│   ├── encoder.py
+│   ├── decoder.py
+│   ├── channel.py
+│   ├── views.py
+│   ├── energy.py
+│   └── feature_extractor.py
 └── utils/
     ├── train.py
-    ├── common.py                   
-    ├── costs.py                 
-    ├── costs_retrans.py   
+    ├── common.py
+    ├── costs.py
+    ├── costs_retrans.py
     ├── eval_all.py
     ├── make_tables.py
     └── plots.py
@@ -49,11 +51,11 @@ ecsc-muav/
 
 ---
 
-
 ## Datasets
-Download the datasets from their official sources and arrange them as below.
 
-```
+Download the datasets from their official sources and arrange them as follows:
+
+```text
 Datasets/
 ├── UCMerced_LandUse/Images/<class_name>/*.tif        # uc_merced
 ├── RSSCN7/<class_name>/*.jpg                         # rsscn
@@ -62,6 +64,7 @@ Datasets/
     └── test/<class_name>/*.jpg
 ```
 
+---
 
 ## Get Started
 
@@ -75,11 +78,7 @@ pip install -r requirements.txt
 
 ---
 
-## Usage
-
-Run everything from the repository root. `--phase` selects what to run: `train`, `eval`, or `all` (default).
-
-### Quick start: full pipeline on one dataset
+## Quick Start
 
 ```bash
 python main.py --dataset uc_merced --variant ecsc_muav --seed 0
@@ -87,44 +86,40 @@ python main.py --dataset uc_merced --variant ecsc_muav --seed 0
 
 ---
 
-## Selective retransmission policy
+## Selective Retransmission Policy
 
-Each UAV's feature vector is split into `--num_packets` (T) packets of d'/T real elements. 
-Transmission runs in
-at most T rounds. In round tau the server (i) decides which UAVs send packet tau with a learned attention-based
-activation policy a_{k,tau} (K activation bits + 1 stop flag are fed back), (ii) fuses everything received so far
-and (iii) predicts with the round-specific head. A sample stops at the first round whose maximum softmax
-probability reaches the threshold `delta` (`--deltas`); `delta*` is the smallest one on validation whose accuracy
-drop against the last round is at most `--delta_eps`. Loss = sum over rounds of CE + `--eta` * R_bit
-+ `--lam_teacher` * teacher term + `--lam_comp` * L_comp.
+Each UAV's feature vector is split into T packets of d'/T real elements.
+
+Transmission runs in at most T rounds. In round τ, the server:
+
+1. Decides which UAVs send packet τ using a learned attention-based activation policy.
+2. Fuses everything received so far.
+3. Predicts with the round-specific head.
 
 ```bash
 python main.py --dataset uc_merced --variant ecsc_muav --num_packets 2 --activation attention --eta 0.1
-python main.py --dataset uc_merced --variant ecsc_muav --num_packets 2 --activation all  
+
+python main.py --dataset uc_merced --variant ecsc_muav --num_packets 2 --activation all
 ```
-
-The run contains `_T{num_packets}_{activation}`. 
-Latency uses the Shannon capacity as reported in our paper at the average SNR for uplink and 
-feedback as ideal code & no outage, and
-encoder / server times are measured on the machine that runs `eval`. 
-Results with fading therefore may differ in accuracy but not in latency.
-
-**Note.** Results reported in our paper were produced with the earlier sequential
-early-exit code (UAV 1, then UAV 2, one classifier). That this version is improved. Run 
-training and evaluation with this version to obtain results for the protocols described in our paper. 
-The default `--eta 0.1` and `--num_packets 2` are untuned starting points.
 
 ---
 
-### Reproducing the results
+**Note:** Results reported in our published paper were produced with the earlier sequential early-exit code, i.e., UAV 1 followed by UAV 2 with one classifier. The current version is improved. Run training and evaluation with this version to obtain results for the proposed policy described in our paper.
+
+---
+
+## Reproducing the Results
 
 ```bash
 for %v in (ecsc_muav cosine_distill no_teacher) do python main.py --phase all --dataset uc_merced --variant %v
+
 for %v in (ecsc_muav cosine_distill no_teacher) do python main.py --phase all --dataset rsscn --variant %v
+
 for %v in (ecsc_muav cosine_distill no_teacher) do python main.py --phase all --dataset nwpu_resisc45 --variant %v
 ```
 
 ---
+
 ## Citation
 
 If you find this work useful, please cite:
@@ -137,6 +132,8 @@ If you find this work useful, please cite:
   year={2026}
 }
 ```
+
+---
 
 ## Acknowledgement
 
