@@ -22,15 +22,15 @@
 
 ```
 ecsc-muav/
-├── main_v02.py              
-├── config_v03.py            
-├── test_retransmission_v02.py
+├── main.py              
+├── config.py            
+├── test_retransmission.py
 ├── requirements.txt
 ├── data/
 │   └── dataloader.py        
 ├── models/
-│   ├── net_v03.py           
-│   ├── retransmission_v01.py
+│   ├── net.py           
+│   ├── retransmission.py
 │   ├── encoder.py           
 │   ├── decoder.py           
 │   ├── channel.py           
@@ -38,13 +38,13 @@ ecsc-muav/
 │   ├── energy.py            
 │   └── feature_extractor.py 
 └── utils/
-    ├── train_v03.py
+    ├── train.py
     ├── common.py                   
     ├── costs.py                 
-    ├── costs_retrans_v02.py   
-    ├── eval_all_v02.py
-    ├── make_tables_v02.py
-    └── plots_v02.py
+    ├── costs_retrans.py   
+    ├── eval_all.py
+    ├── make_tables.py
+    └── plots.py
 ```
 
 ---
@@ -82,7 +82,7 @@ Run everything from the repository root. `--phase` selects what to run: `train`,
 ### Quick start: full pipeline on one dataset
 
 ```bash
-python main_v02.py --dataset uc_merced --variant ecsc_muav --seed 0
+python main.py --dataset uc_merced --variant ecsc_muav --seed 0
 ```
 
 ---
@@ -99,8 +99,8 @@ drop against the last round is at most `--delta_eps`. Loss = sum over rounds of 
 + `--lam_teacher` * teacher term + `--lam_comp` * L_comp.
 
 ```bash
-python main_v02.py --dataset uc_merced --variant ecsc_muav --num_packets 2 --activation attention --eta 0.1
-python main_v02.py --dataset uc_merced --variant ecsc_muav --num_packets 2 --activation all  
+python main.py --dataset uc_merced --variant ecsc_muav --num_packets 2 --activation attention --eta 0.1
+python main.py --dataset uc_merced --variant ecsc_muav --num_packets 2 --activation all  
 ```
 
 The run contains `_T{num_packets}_{activation}`. 
@@ -119,9 +119,9 @@ The default `--eta 0.1` and `--num_packets 2` are untuned starting points.
 ### Reproducing the results
 
 ```bash
-for %v in (ecsc_muav cosine_distill no_teacher) do python main_v02.py --phase all --dataset uc_merced --variant %v
-for %v in (ecsc_muav cosine_distill no_teacher) do python main_v02.py --phase all --dataset rsscn --variant %v
-for %v in (ecsc_muav cosine_distill no_teacher) do python main_v02.py --phase all --dataset nwpu_resisc45 --variant %v
+for %v in (ecsc_muav cosine_distill no_teacher) do python main.py --phase all --dataset uc_merced --variant %v
+for %v in (ecsc_muav cosine_distill no_teacher) do python main.py --phase all --dataset rsscn --variant %v
+for %v in (ecsc_muav cosine_distill no_teacher) do python main.py --phase all --dataset nwpu_resisc45 --variant %v
 ```
 
 ---
