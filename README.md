@@ -10,7 +10,7 @@
 **Corresponding Author:** Huanlai Xing
 
 **Code Repository:** [ECSC-MUAV](https://github.com/exaud40/ecsc-muav)  
-**Our Paper:** [ECSC-MUAV](https://github.com/exaud40/ecsc-muav)
+**Our Paper:** [ECSC-MUAV](https://ieeexplore.ieee.org/document/11841152)
 
 ---
 
