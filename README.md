@@ -125,12 +125,17 @@ for %v in (ecsc_muav cosine_distill no_teacher) do python main.py --phase all --
 If you find this work useful, please cite:
 
 ```bibtex
-@article{ecsc_muav_2026,
-  title={Energy-Calibrated Task-Oriented Communication for Cooperative Multi-UAV Edge Inference},
+@ARTICLE{11841152,
   author={Tarimo, Exaud and Xing, Huanlai and Xu, Lexi and Zhu, Zonghai and Feng, Li},
-  journal={TBD},
-  year={2026}
-}
+  journal={IEEE Wireless Communications Letters}, 
+  title={Energy-Calibrated Task-Oriented Communication for Cooperative Multi-UAV Edge Inference}, 
+  year={2026},
+  volume={},
+  number={},
+  pages={1-1},
+  keywords={Autonomous aerial vehicles;Energy;Accuracy;Modeling;Costing;Error analysis;Edge inference;UAV;semantic communications;task-oriented communications},
+  doi={10.1109/LWC.2026.3762316}}
+
 ```
 
 ---
